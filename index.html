@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>7号厂房日常运营大框架</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Archivo:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#edf0f3;
+    --panel:#ffffff;
+    --ink:#17202b;
+    --muted:#5d6b7a;
+    --line:#c3ccd6;
+    --center-bg:#17202b;
+    --center-ink:#f5f7fa;
+    --c1:#c2511f; --c1-soft:#fbe9de;
+    --c2:#0d7268; --c2-soft:#dcf0ec;
+    --c3:#2456a6; --c3-soft:#e0e9f7;
+    --shadow:0 10px 28px rgba(23,32,43,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#10161e;
+      --panel:#1a232f;
+      --ink:#eef2f7;
+      --muted:#9fb0c1;
+      --line:#354454;
+      --center-bg:#eef2f7;
+      --center-ink:#17202b;
+      --c1:#f08a52; --c1-soft:#3a2418;
+      --c2:#45c2b2; --c2-soft:#12332f;
+      --c3:#7aa7e8; --c3-soft:#1a2c47;
+      --shadow:0 10px 28px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{min-height:2.25rem;font:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 22px 40px}
+  .topbar{
+    display:flex;align-items:baseline;justify-content:space-between;gap:16px;
+    margin-bottom:22px;flex-wrap:wrap;
+  }
+  .topbar p{margin:0;color:var(--muted);font-size:14px}
+  .topbar p strong{color:var(--ink);font-weight:700}
+  .copy-btn{
+    border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    border-radius:999px;padding:8px 16px;font-size:13px;font-weight:500;cursor:pointer;
+  }
+  .copy-btn:active{transform:translateY(1px)}
+
+  .map{position:relative;display:grid;grid-template-columns:230px 1fr;gap:0 72px;align-items:center}
+  .map svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}
+  .center{
+    position:relative;z-index:1;grid-row:1 / span 3;justify-self:stretch;
+    background:var(--center-bg);color:var(--center-ink);
+    border-radius:20px;padding:30px 24px;text-align:left;box-shadow:var(--shadow);
+  }
+  .center .site{
+    font-family:Archivo,sans-serif;font-size:12px;font-weight:800;letter-spacing:.18em;
+    opacity:.65;margin:0 0 10px;
+  }
+  .center h1{margin:0;font-size:28px;line-height:1.25;font-weight:900;letter-spacing:0;white-space:nowrap}
+  .center .meta{margin:16px 0 0;font-size:13px;opacity:.72;line-height:1.6}
+
+  .branches{position:relative;z-index:1;display:flex;flex-direction:column;gap:22px;grid-column:2}
+  .branch{
+    display:grid;grid-template-columns:168px 1fr;gap:0 56px;align-items:center;
+    transition:opacity .25s ease;
+  }
+  .map.has-active .branch{opacity:.32}
+  .map.has-active .branch.active{opacity:1}
+  .branch-node{
+    border:0;cursor:pointer;text-align:left;color:#fff;border-radius:16px;
+    padding:18px 18px 16px;box-shadow:var(--shadow);width:100%;
+  }
+  .branch-node .num{font-family:Archivo,sans-serif;font-size:12px;font-weight:800;letter-spacing:.16em;opacity:.75;display:block;margin-bottom:6px}
+  .branch-node .name{font-size:22px;font-weight:900;line-height:1.2;display:block}
+  .b1 .branch-node{background:var(--c1)}
+  .b2 .branch-node{background:var(--c2)}
+  .b3 .branch-node{background:var(--c3)}
+  @media (prefers-color-scheme: dark){
+    .branch-node{color:#10161e}
+  }
+  .subs{
+    list-style:none;margin:0;padding:14px;
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+  }
+  .b1 .subs{grid-template-columns:repeat(3,1fr)}
+  .b2 .subs{grid-template-columns:repeat(4,1fr)}
+  .subs li{
+    border-radius:10px;padding:12px 14px;font-size:15px;font-weight:500;line-height:1.45;
+    display:flex;align-items:center;min-height:48px;
+  }
+  .b1 .subs li{background:var(--c1-soft)}
+  .b2 .subs li{background:var(--c2-soft)}
+  .b3 .subs li{background:var(--c3-soft)}
+
+  .hint{margin:20px 2px 0;color:var(--muted);font-size:13px}
+
+  @media (max-width:860px){
+    .wrap{padding:20px 16px 32px}
+    .map{grid-template-columns:1fr;gap:18px}
+    .map svg.wires{display:none}
+    .center{grid-row:auto;padding:22px 20px}
+    .center h1{font-size:26px}
+    .center .meta{margin-top:10px}
+    .branches{grid-column:1;gap:16px}
+    .branch{grid-template-columns:1fr;gap:10px}
+    .branch-node{padding:14px 18px;display:flex;align-items:baseline;gap:12px}
+    .branch-node .num{margin:0}
+    .branch-node .name{font-size:20px}
+    .subs,.b1 .subs,.b2 .subs{grid-template-columns:repeat(2,1fr);padding:10px;gap:8px}
+    .subs li{font-size:14px;padding:10px 12px;min-height:44px}
+    .b1 .subs li:last-child{grid-column:span 2}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .branch{transition:none}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="topbar">
+    <p><strong>大框架</strong> · 三大块 + 小标题</p>
+    <button class="copy-btn" id="copyBtn" type="button">复制文字大纲</button>
+  </div>
+
+  <div class="map" id="map">
+    <svg class="wires" id="wires" aria-hidden="true"></svg>
+
+    <section class="center" id="centerNode" aria-label="中心主题">
+      <p class="site">7号厂房</p>
+      <h1>场馆日常工作</h1>
+      <p class="meta">三大块 · 17 个小标题</p>
+    </section>
+
+    <div class="branches">
+      <section class="branch b1" data-color="var(--c1)">
+        <button class="branch-node" type="button" aria-pressed="false">
+          <span class="num">01</span><span class="name">招商工作</span>
+        </button>
+        <ul class="subs">
+          <li>寻找合作商家</li>
+          <li>洽谈合作内容</li>
+          <li>签约</li>
+        </ul>
+      </section>
+
+      <section class="branch b2" data-color="var(--c2)">
+        <button class="branch-node" type="button" aria-pressed="false">
+          <span class="num">02</span><span class="name">活动工作</span>
+        </button>
+        <ul class="subs">
+          <li>定位与目标</li>
+          <li>市场与创意</li>
+          <li>内容与流程</li>
+          <li>推广策略</li>
+          <li>预算与收益</li>
+          <li>风险与合规</li>
+          <li>筹备与现场</li>
+          <li>收尾与复盘</li>
+        </ul>
+      </section>
+
+      <section class="branch b3" data-color="var(--c3)">
+        <button class="branch-node" type="button" aria-pressed="false">
+          <span class="num">03</span><span class="name">运营工作</span>
+        </button>
+        <ul class="subs">
+          <li>开馆与闭馆</li>
+          <li>设备运维</li>
+          <li>安全与应急</li>
+          <li>客户接待与服务</li>
+          <li>人员与排班</li>
+          <li>财务、记录与复盘</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <p class="hint">点任意一块可单独突出显示，再点一次恢复。</p>
+</main>
+
+<script>
+(function(){
+  var map = document.getElementById('map');
+  var wires = document.getElementById('wires');
+  var center = document.getElementById('centerNode');
+  var branches = Array.prototype.slice.call(document.querySelectorAll('.branch'));
+
+  function drawWires(){
+    if (window.innerWidth <= 860) { wires.innerHTML = ''; return; }
+    var mr = map.getBoundingClientRect();
+    var cr = center.getBoundingClientRect();
+    var x1 = cr.right - mr.left, y1 = cr.top + cr.height/2 - mr.top;
+    var paths = '';
+    branches.forEach(function(branch){
+      var node = branch.querySelector('.branch-node');
+      var subs = branch.querySelector('.subs');
+      var nr = node.getBoundingClientRect();
+      var sr = subs.getBoundingClientRect();
+      var color = getComputedStyle(branch).getPropertyValue(
+        branch.classList.contains('b1') ? '--c1' : branch.classList.contains('b2') ? '--c2' : '--c3'
+      ).trim();
+      var x2 = nr.left - mr.left, y2 = nr.top + nr.height/2 - mr.top;
+      var mx = (x1 + x2) / 2;
+      paths += '<path d="M'+x1+' '+y1+' C'+mx+' '+y1+', '+mx+' '+y2+', '+x2+' '+y2+
+               '" fill="none" stroke="'+color+'" stroke-width="2.5" stroke-linecap="round"/>';
+      var x3 = nr.right - mr.left, x4 = sr.left - mr.left;
+      var y3 = sr.top + sr.height/2 - mr.top;
+      var mx2 = (x3 + x4) / 2;
+      paths += '<path d="M'+x3+' '+y2+' C'+mx2+' '+y2+', '+mx2+' '+y3+', '+x4+' '+y3+
+               '" fill="none" stroke="'+color+'" stroke-width="2.5" stroke-linecap="round" opacity="0.55"/>';
+    });
+    wires.setAttribute('viewBox', '0 0 ' + mr.width + ' ' + mr.height);
+    wires.innerHTML = paths;
+  }
+
+  branches.forEach(function(branch){
+    var btn = branch.querySelector('.branch-node');
+    btn.addEventListener('click', function(){
+      var wasActive = branch.classList.contains('active');
+      branches.forEach(function(b){
+        b.classList.remove('active');
+        b.querySelector('.branch-node').setAttribute('aria-pressed','false');
+      });
+      if (wasActive) {
+        map.classList.remove('has-active');
+      } else {
+        branch.classList.add('active');
+        btn.setAttribute('aria-pressed','true');
+        map.classList.add('has-active');
+      }
+    });
+  });
+
+  var outline = [
+    '场馆日常工作',
+    '1. 招商工作',
+    '   - 寻找合作商家',
+    '   - 洽谈合作内容',
+    '   - 签约',
+    '2. 活动工作',
+    '   - 定位与目标',
+    '   - 市场与创意',
+    '   - 内容与流程',
+    '   - 推广策略',
+    '   - 预算与收益',
+    '   - 风险与合规',
+    '   - 筹备与现场',
+    '   - 收尾与复盘',
+    '3. 运营工作',
+    '   - 开馆与闭馆',
+    '   - 设备运维',
+    '   - 安全与应急',
+    '   - 客户接待与服务',
+    '   - 人员与排班',
+    '   - 财务、记录与复盘'
+  ].join('\n');
+
+  var copyBtn = document.getElementById('copyBtn');
+  copyBtn.addEventListener('click', function(){
+    function done(){
+      copyBtn.textContent = '已复制';
+      setTimeout(function(){ copyBtn.textContent = '复制文字大纲'; }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(outline).then(done, function(){ fallback(); });
+    } else { fallback(); }
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = outline;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch(e) {}
+      document.body.removeChild(ta);
+    }
+  });
+
+  window.addEventListener('resize', drawWires);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawWires);
+  drawWires();
+})();
+</script>
+</body>
+</html>
